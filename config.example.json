@@ -1,0 +1,17 @@
+{
+    "selected_service": "deepseek-chat",
+    "services": {
+        "deepseek-chat": {
+            "base_url": "https://api.deepseek.com/v1",
+            "api_key": "YOUR_API_KEY_HERE",
+            "model": "deepseek-chat",
+            "temperature": 0.7
+        },
+        "openai-gpt4": {
+            "base_url": "https://api.openai.com/v1",
+            "api_key": "YOUR_API_KEY_HERE",
+            "model": "gpt-4",
+            "temperature": 0.7
+        }
+    }
+}
