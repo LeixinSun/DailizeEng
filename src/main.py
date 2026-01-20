@@ -10,6 +10,7 @@ from rich.text import Text
 from .config import ConfigLoader
 from .prompt_manager import PromptManager
 from .ai_client import AIClient
+import random
 
 console = Console()
 
@@ -146,23 +147,10 @@ def start_learning_session(config_loader: ConfigLoader, prompt_manager: PromptMa
     ai_client = AIClient(service_config)
 
     # Initial System Prompt
-    initial_system_prompt = f"""
-You are an expert English teacher scriptwriter. Your task is to generate and facilitate an educational dialogue to teach a specific English word: "{target_word}".
-Use the following speakers:
-- Speaker 1: Knowledgeable teacher/expert.
-- Speaker 2, 3: Supporting speakers.
-- Speaker 4: Provides the final summary/definition.
-- Asker: The learner.
-
-Initially, generate a dialogue scene where these characters discuss the word "{target_word}".
-Follow the style of the provided example.
-Important: If the user replies later, YOU must act as Speaker 1 (and occasionally others if needed) to answer the user who is roleplaying as the Asker.
-    """
-    example_dialogue = prompt_manager.example_dialogue
-    example_context = f"Reference Style:\n{example_dialogue}\n"
+    initial_system_prompt = prompt_manager.get_system_role_setup(target_word)
     
     # Setup prompt content for reconstruction
-    setup_prompt_content = f"Generate the initial dialogue for '{target_word}' based on the style example:\n{example_context}"
+    setup_prompt_content = prompt_manager.get_initial_dialogue_request(target_word)
 
     # Check for existing history
     if os.path.exists(file_path):
@@ -251,6 +239,116 @@ Important: If the user replies later, YOU must act as Speaker 1 (and occasionall
                 console.print(f"[red]Error: {e}[/red]")
 
 
+def start_random_session(config_loader: ConfigLoader, prompt_manager: PromptManager):
+    service_config = config_loader.get_service_config()
+    ai_client = AIClient(service_config)
+    
+    console.print(Panel("[bold cyan]Random Mode Initiated[/bold cyan]\nSelecting a practical, idiomatic word for you...", border_style="cyan"))
+
+    with console.status("[bold blue]Consulting the English Experts...[/bold blue]"):
+        try:
+            random_prompt = prompt_manager.construct_random_word_prompt()
+            # We use a temporary messages list to get the initial random generation
+            temp_messages = [{"role": "user", "content": random_prompt}]
+            response_text = ai_client.chat(temp_messages)
+        except Exception as e:
+            console.print(f"[bold red]Error generating random session:[/bold red] {e}")
+            return
+
+    # Parse response to find TARGET_WORD
+    # Expected format:
+    # TARGET_WORD: <word>
+    # <Dialogue>
+    
+    lines = response_text.splitlines()
+    target_word = None
+    dialogue_lines = []
+    
+    for line in lines:
+        if line.strip().upper().startswith("TARGET_WORD:"):
+            target_word = line.split(":", 1)[1].strip()
+        else:
+            dialogue_lines.append(line)
+            
+    if not target_word:
+        # Fallback if AI didn't follow format strictly
+        console.print("[yellow]Could not detect target word clearly from AI response. Treating entire response as dialogue.[/yellow]")
+        target_word = "Unknown_Random_Word"
+        dialogue_text = response_text
+    else:
+        dialogue_text = "\n".join(dialogue_lines).strip()
+
+    console.print(f"\n[bold green]Selected Word:[/bold green] [bold underline]{target_word}[/bold underline]\n")
+    
+    # Format and show dialogue
+    formatted_dialogue = format_dialogue(dialogue_text)
+    console.print(Panel(formatted_dialogue, title=f"Dialogue: {target_word}", border_style="green"))
+
+    # Construct the message history as if it was a normal session
+    # We need to synthesize a system prompt and user history to make sense for future context
+    
+    initial_system_prompt = prompt_manager.get_system_role_setup(target_word)
+    
+    # We reconstruct the "history" so the AI knows what happened.
+    messages = [
+        {"role": "system", "content": initial_system_prompt},
+        # We simulate that the user asked for this specific word to keep context consistent
+        {"role": "user", "content": f"Generate an educational dialogue for the word '{target_word}'."},
+        {"role": "assistant", "content": dialogue_text}
+    ]
+    
+    save_dialogue_to_file(target_word, messages)
+    
+    # Enter interactive loop (shared logic could be refactored, but copying for simplicity/independence)
+    console.print(Panel("[bold yellow]Interactive Mode Active[/bold yellow]\nYou are now the [bold]Asker[/bold]. Type your follow-up questions.\nType 'exit' to return to menu.", border_style="yellow"))
+
+    while True:
+        user_input = Prompt.ask("[bold khaki1]Asker (You)[/bold khaki1]")
+        
+        if user_input.lower() in ('exit', 'quit', 'menu'):
+            break
+        
+        messages.append({"role": "user", "content": f"[Asker]: {user_input}"})
+        
+        with console.status("[bold blue]Thinking...[/bold blue]"):
+            try:
+                ai_response = ai_client.chat(messages)
+                messages.append({"role": "assistant", "content": ai_response})
+                formatted_response = format_dialogue(ai_response)
+                console.print(formatted_response)
+                save_dialogue_to_file(target_word, messages)
+            except Exception as e:
+                console.print(f"[red]Error: {e}[/red]")
+
+
+def show_random_history_review():
+    history_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "history")
+    
+    if not os.path.exists(history_dir):
+        console.print("[yellow]No history directory found. Start learning first![/yellow]")
+        return
+        
+    all_files = [f for f in os.listdir(history_dir) if f.endswith(".txt")]
+    
+    if not all_files:
+        console.print("[yellow]No history files found. Start learning first![/yellow]")
+        return
+        
+    # Get random sample (up to 5)
+    sample_size = min(len(all_files), 5)
+    random_files = random.sample(all_files, sample_size)
+    
+    words = [f.replace(".txt", "") for f in random_files]
+    
+    console.print(Panel(f"[bold cyan]Surprise Review Time![/bold cyan]\nHere are {len(words)} words from your past studies:", border_style="cyan"))
+    
+    for idx, word in enumerate(words, 1):
+        console.print(f"{idx}. [bold green]{word}[/bold green]")
+        
+    console.print("\n[dim]Tip: Enter one of these words in 'Start Learning' to review the dialogue![/dim]\n")
+    Prompt.ask("[bold]Press Enter to return to menu[/bold]")
+
+
 def main_menu(config_loader: ConfigLoader, prompt_manager: PromptManager):
     while True:
         try:
@@ -261,16 +359,24 @@ def main_menu(config_loader: ConfigLoader, prompt_manager: PromptManager):
         console.print(Panel(f"[bold blue]English Dailize CLI[/bold blue]\nActive Service: [bold green]{active_service}[/bold green]", border_style="blue"))
         
         console.print("1. Start Learning (Enter Word)")
-        console.print("2. Switch API Service")
-        console.print("3. Test API Connection")
-        console.print("4. Exit")
+        console.print("2. Random Mode (Surprise Me)")
+        console.print("3. Review: Random 5 Words (History)")
+        console.print("4. Switch API Service")
+        console.print("5. Test API Connection")
+        console.print("6. Exit")
         
-        choice = IntPrompt.ask("Select an option", choices=["1", "2", "3", "4"], default=1)
+        choice = IntPrompt.ask("Select an option", choices=["1", "2", "3", "4", "5", "6"], default=1)
         
         if choice == 1:
             start_learning_session(config_loader, prompt_manager)
-                
+
         elif choice == 2:
+            start_random_session(config_loader, prompt_manager)
+                
+        elif choice == 3:
+            show_random_history_review()
+            
+        elif choice == 4:
             services = config_loader.get_available_services()
             console.print("\n[bold]Available Services:[/bold]")
             for idx, s in enumerate(services, 1):
@@ -282,7 +388,7 @@ def main_menu(config_loader: ConfigLoader, prompt_manager: PromptManager):
             except Exception as e:
                 console.print(f"[red]Error: {e}[/red]")
                 
-        elif choice == 3:
+        elif choice == 5:
             service_config = config_loader.get_service_config()
             ai_client = AIClient(service_config)
             console.print(f"\n[cyan]Testing connection...[/cyan]")
@@ -291,7 +397,7 @@ def main_menu(config_loader: ConfigLoader, prompt_manager: PromptManager):
             else:
                 console.print(f"[bold red]Connection Failed![/bold red]")
                 
-        elif choice == 4:
+        elif choice == 6:
             console.print("[yellow]Goodbye![/yellow]")
             sys.exit(0)
             

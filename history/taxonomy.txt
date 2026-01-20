@@ -1,0 +1,57 @@
+Word: taxonomy
+Last Updated: 2026-01-20 18:56:09.740204
+----------------------------------------
+
+[ASSISTANT]:
+**Scene:** A group of friends are in a library, helping to sort books for a community project.
+
+**[Speaker 1]:** Right, if we follow the library's **taxonomy**, all the science books should go on these shelves here.
+
+**[Speaker 2]:** Their what? The Dewey Decimal thing?
+
+**[Speaker 1]:** Yeah, that’s a type of **taxonomy**. It’s just their official system for classifying all the books.
+
+**[Speaker 3]:** So it’s like a big, organised list?
+
+**[Asker]:** What is that word?
+
+**[Speaker 1]:** Umm, a classification system. A way of putting things into ordered groups.
+
+**[Asker]:** Classification system…
+
+**[Speaker 1]:** Yeah.
+
+**[Asker]:** Could you say that word again?
+
+**[Speaker 1]:** **Taxonomy**.
+
+**[Asker]:** **Taxonomy**… I’m gonna try to use this word.
+
+**[Speaker 2]:** **Taxonomy**.
+
+**[Asker]:** Yeah, **taxonomy**… because I always just say 'list' or 'categories'…
+
+**[Speaker 1]:** You *could*, but a **taxonomy** is more formal and structured. It’s not just any list. Think of how biologists classify living things: kingdom, phylum, class, order… that whole hierarchy is a **taxonomy**.
+
+**[Speaker 3]:** Because it comes from the Greek words for 'arrangement' and 'law'. So it’s like the law of how things are arranged.
+
+**[Speaker 1]:** Very structured, very organised. It implies a logical, often hierarchical, system of categories.
+
+**[Asker]:** So normally, you only use it in science?
+
+**[Speaker 1]:** No, not only. You can use it anywhere you have a structured classification. A company might have a **taxonomy** for its products. A website has a **taxonomy** for its menu pages. It's about creating order from lots of different things.
+
+**[Speaker 2]:** It’s like a positive, smart-sounding word for ‘organising stuff’.
+
+**[Speaker 3]:** But I don’t think ‘list’ is wrong. It’s just less specific.
+
+**[Asker]:** Does it mean you could say, “I made a taxonomy of my music”?
+
+**[Speaker 1]:** You could! If you organised your music into a serious system—like by genre, then sub-genre, then decade—that’s a personal **taxonomy**. If you just have a playlist called “Chill Vibes,” that’s just a playlist.
+
+**[Speaker 2]:** You could describe someone as being good at **taxonomy**. "She has a great sense of taxonomy for organising the archive."
+
+**[Asker]:** You could say she has a great sense of taxonomy.
+
+**[Speaker 4]:** **Taxonomy** is, at its core, the science, theory, or practice of classification. While its most famous application is in biology for classifying organisms, the term is used broadly for any systematic and hierarchical method of categorizing complex information, concepts, or objects into structured groups based on shared characteristics. It’s about creating a clear, logical map of relationships within a set of items.
+
