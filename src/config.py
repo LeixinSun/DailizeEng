@@ -45,6 +45,36 @@ class ConfigLoader:
         self._config["selected_service"] = service_name
         self._save_config()
 
+    def add_service_config(self, name: str, config: Dict[str, Any]):
+        services = self._config.get("services", {})
+        if name in services:
+            raise ValueError(f"Service '{name}' already exists.")
+        
+        # Validate exact config structure? For now, trust the input but ensure minimal keys
+        if "base_url" not in config or "api_key" not in config or "model" not in config:
+             raise ValueError("Config must have base_url, api_key, and model")
+
+        services[name] = config
+        self._config["services"] = services
+        self._save_config()
+
+    def delete_service_config(self, name: str):
+        services = self._config.get("services", {})
+        if name not in services:
+             raise ValueError(f"Service '{name}' does not exist.")
+        
+        if len(services) <= 1:
+            raise ValueError("Cannot delete the last service.")
+
+        if name == self._config.get("selected_service"):
+             # If deleting active service, switch to another one first?
+             # Or error? Let's error for safety.
+             raise ValueError("Cannot delete the currently active service. Switch to another service first.")
+
+        del services[name]
+        self._config["services"] = services
+        self._save_config()
+
     def _save_config(self):
         with open(self.config_path, 'w', encoding='utf-8') as f:
             json.dump(self._config, f, indent=2)

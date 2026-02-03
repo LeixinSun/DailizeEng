@@ -18,14 +18,14 @@ class PromptManager:
     def _load_example_dialogue(self) -> str:
         if not os.path.exists(self.dialogue_file_path):
             raise FileNotFoundError(f"Dialogue example file not found at {self.dialogue_file_path}")
-        
+
         with open(self.dialogue_file_path, 'r', encoding='utf-8') as f:
             return f.read()
 
     def _load_prompts(self) -> dict:
         if not os.path.exists(self.prompts_file_path):
             raise FileNotFoundError(f"Prompts file not found at {self.prompts_file_path}")
-            
+
         with open(self.prompts_file_path, 'r', encoding='utf-8') as f:
             return json.load(f)
 
@@ -34,13 +34,13 @@ class PromptManager:
 
     def get_initial_dialogue_request(self, target_word: str) -> str:
         return self.prompts["initial_dialogue_request"].format(
-            target_word=target_word, 
+            target_word=target_word,
             example_dialogue=self.example_dialogue
         )
 
     def construct_prompt(self, target_word: str) -> str:
         return self.prompts["standard_dialogue_prompt"].format(
-            target_word=target_word, 
+            target_word=target_word,
             example_dialogue=self.example_dialogue
         )
 
@@ -48,3 +48,11 @@ class PromptManager:
         return self.prompts["random_word_prompt"].format(
             example_dialogue=self.example_dialogue
         )
+
+    def get_simple_learn_system(self) -> str:
+        """Get system prompt for simple learn mode."""
+        return self.prompts["simple_learn_system"]
+
+    def get_simple_learn_prompt(self, target_word: str) -> str:
+        """Get user prompt for simple learn mode."""
+        return self.prompts["simple_learn_prompt"].format(target_word=target_word)
